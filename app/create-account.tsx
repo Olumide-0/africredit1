@@ -140,7 +140,7 @@ export default function CreateAccount() {
                 secureTextEntry={!showPassword}
                 editable={!verifyRegistrationMutation.isPending}
                 returnKeyType="done"
-                onSubmitEditing={handleSubmit(onSubmit)}
+                onSubmitEditing={() => handleSubmit(onSubmit)()}
               />
               <TouchableOpacity onPress={() => setShowPassword((v) => !v)}>
                 <Text style={styles.eye}>{showPassword ? "◉" : "◉"}</Text>
@@ -162,7 +162,7 @@ export default function CreateAccount() {
           styles.createButton,
           verifyRegistrationMutation.isPending && styles.buttonDisabled,
         ]}
-        onPress={handleSubmit(onSubmit)}
+        onPress={() => handleSubmit(onSubmit)()}
         disabled={verifyRegistrationMutation.isPending}
       >
         {verifyRegistrationMutation.isPending ? (

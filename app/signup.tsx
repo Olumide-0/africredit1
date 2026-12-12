@@ -115,7 +115,7 @@ export default function Login() {
                 maxLength={10}
                 editable={!initiateRegisterMutation.isPending}
                 returnKeyType="done"
-                onSubmitEditing={handleSubmit(onSubmit)}
+                onSubmitEditing={() => handleSubmit(onSubmit)()}
               />
             </View>
           )}
@@ -135,7 +135,7 @@ export default function Login() {
           styles.button,
           initiateRegisterMutation.isPending && styles.buttonDisabled,
         ]}
-        onPress={handleSubmit(onSubmit)}
+        onPress={() => handleSubmit(onSubmit)()}
         disabled={initiateRegisterMutation.isPending}
       >
         {initiateRegisterMutation.isPending ? (

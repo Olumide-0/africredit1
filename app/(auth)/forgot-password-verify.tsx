@@ -3,6 +3,7 @@ import {
   View,
   Text,
   TextInput,
+  type TextInputInstance,
   Pressable,
   StyleSheet,
   KeyboardAvoidingView,
@@ -32,7 +33,7 @@ export default function ForgotPasswordStep2() {
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [seconds, setSeconds] = useState(30);
   const [formError, setFormError] = useState("");
-  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const inputRefs = useRef<Array<TextInputInstance | null>>([]);
 
   const {
     handleSubmit,
@@ -153,7 +154,7 @@ export default function ForgotPasswordStep2() {
               maxLength={1}
               editable={!verifyMutation.isPending}
               returnKeyType={i === 5 ? "done" : "next"}
-              onSubmitEditing={i === 5 ? handleSubmit(onSubmit) : undefined}
+              onSubmitEditing={i === 5 ? () => handleSubmit(onSubmit)() : undefined}
             />
           ))}
         </View>
@@ -178,7 +179,7 @@ export default function ForgotPasswordStep2() {
 
       <Pressable
         style={[styles.button, verifyMutation.isPending && styles.buttonDisabled]}
-        onPress={handleSubmit(onSubmit)}
+        onPress={() => handleSubmit(onSubmit)()}
         disabled={verifyMutation.isPending}
       >
         {verifyMutation.isPending ? (

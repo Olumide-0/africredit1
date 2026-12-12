@@ -110,7 +110,7 @@ export default function ForgotPasswordStep1() {
                 maxLength={10}
                 editable={!forgotPasswordMutation.isPending}
                 returnKeyType="done"
-                onSubmitEditing={handleSubmit(onSubmit)}
+                onSubmitEditing={() => handleSubmit(onSubmit)()}
               />
             </View>
           )}
@@ -125,7 +125,7 @@ export default function ForgotPasswordStep1() {
           styles.button,
           forgotPasswordMutation.isPending && styles.buttonDisabled,
         ]}
-        onPress={handleSubmit(onSubmit)}
+        onPress={() => handleSubmit(onSubmit)()}
         disabled={forgotPasswordMutation.isPending}
       >
         {forgotPasswordMutation.isPending ? (

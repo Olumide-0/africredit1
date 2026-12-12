@@ -4,6 +4,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type TextInputInstance,
   TouchableOpacity,
   View,
   KeyboardAvoidingView,
@@ -18,7 +19,7 @@ export default function OTP() {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [formError, setFormError] = useState("");
 
-  const inputRefs = useRef<(TextInput | null)[]>([]);
+  const inputRefs = useRef<(TextInputInstance | null)[]>([]);
 
   useEffect(() => {
     if (seconds === 0) return;

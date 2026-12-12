@@ -3,6 +3,7 @@ import {
   View,
   Text,
   TextInput,
+  type TextInputInstance,
   Pressable,
   StyleSheet,
   Image,
@@ -30,7 +31,7 @@ export default function SignIn() {
   const [passwordError, setPasswordError] = useState("");
   const [formError, setFormError] = useState("");
 
-  const passwordInputRef = useRef<TextInput>(null);
+  const passwordInputRef = useRef<TextInputInstance>(null);
 
   const loginMutation = useMutation({
     mutationFn: login,
