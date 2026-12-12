@@ -1,16 +1,20 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  KeyboardAvoidingView,
   Alert,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function VerifyIdentity() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const [bvn, setBvn] = useState("");
 
@@ -35,71 +39,80 @@ export default function VerifyIdentity() {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Back button */}
-      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-        <Text style={styles.backText}>←</Text>
-      </TouchableOpacity>
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        {/* Back button */}
+        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+          <Text style={styles.backText}>←</Text>
+        </TouchableOpacity>
 
-      {/* Step indicator */}
-      <Text style={styles.stepText}>
-        Verify your identity <Text style={styles.dot}>•</Text> Step 1 of 4
-      </Text>
-
-      {/* Heading */}
-      <Text style={styles.title}>Let’s confirm it’s really you</Text>
-
-      {/* Description */}
-      <Text style={styles.description}>
-        Required by Nigerian lending regulations and it keeps your account
-        secure.
-      </Text>
-
-      {/* BVN label */}
-      <Text style={styles.label}>Bank Verification Number (BVN)</Text>
-
-      {/* BVN input */}
-      <TextInput
-        style={styles.input}
-        placeholder="23456789023"
-        placeholderTextColor="#777777"
-        keyboardType="number-pad"
-        maxLength={11}
-        value={bvn}
-        onChangeText={(text) => {
-          // Only allow numbers
-          const numbersOnly = text.replace(/[^0-9]/g, "");
-          setBvn(numbersOnly);
-        }}
-      />
-
-      {/* BVN instruction */}
-      <Text style={styles.instruction}>
-        Don’t have it handy? Dial *565*0# on your registered line to get your
-        BVN.
-      </Text>
-
-      {/* Information box */}
-      <View style={styles.infoBox}>
-        <Text style={styles.infoIcon}>♙</Text>
-
-        <Text style={styles.infoText}>
-          Your BVN is used only to confirm your identity. AfriCredit cannot
-          access or move money from any linked bank account.
+        {/* Step indicator */}
+        <Text style={styles.stepText}>
+          Verify your identity <Text style={styles.dot}>•</Text> Step 1 of 4
         </Text>
-      </View>
+
+        {/* Heading */}
+        <Text style={styles.title}>Let’s confirm it’s really you</Text>
+
+        {/* Description */}
+        <Text style={styles.description}>
+          Required by Nigerian lending regulations and it keeps your account
+          secure.
+        </Text>
+
+        {/* BVN label */}
+        <Text style={styles.label}>Bank Verification Number (BVN)</Text>
+
+        {/* BVN input */}
+        <TextInput
+          style={styles.input}
+          placeholder="23456789023"
+          placeholderTextColor="#777777"
+          keyboardType="number-pad"
+          maxLength={11}
+          value={bvn}
+          onChangeText={(text) => {
+            // Only allow numbers
+            const numbersOnly = text.replace(/[^0-9]/g, "");
+            setBvn(numbersOnly);
+          }}
+        />
+
+        {/* BVN instruction */}
+        <Text style={styles.instruction}>
+          Don’t have it handy? Dial *565*0# on your registered line to get your
+          BVN.
+        </Text>
+
+        {/* Information box */}
+        <View style={styles.infoBox}>
+          <Text style={styles.infoIcon}>♙</Text>
+
+          <Text style={styles.infoText}>
+            Your BVN is used only to confirm your identity. AfriCredit cannot
+            access or move money from any linked bank account.
+          </Text>
+        </View>
+      </ScrollView>
 
       {/* Confirm button */}
       <TouchableOpacity
         style={[
           styles.confirmButton,
+          { marginBottom: insets.bottom + 16 },
           bvn.length !== 11 && styles.confirmButtonDisabled,
         ]}
         onPress={handleConfirm}
       >
         <Text style={styles.confirmText}>Confirm</Text>
       </TouchableOpacity>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -109,7 +122,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFBF2",
     paddingTop: 56,
     paddingHorizontal: 36,
-    paddingBottom: 32,
+  },
+
+  scroll: {
+    flex: 1,
+  },
+
+  scrollContent: {
+    paddingBottom: 12,
   },
 
   backButton: {
@@ -206,10 +226,7 @@ const styles = StyleSheet.create({
   },
 
   confirmButton: {
-    position: "absolute",
-    left: 36,
-    right: 36,
-    bottom: 32,
+    marginTop: 12,
     height: 82,
     borderRadius: 17,
     backgroundColor: "#29AA83",

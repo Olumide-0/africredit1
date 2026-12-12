@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { View, Text, Image, Pressable, StyleSheet } from "react-native";
 import PagerView from "react-native-pager-view";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Existing images
 import secureImg from "../assets/images/image 3 (1).png";
@@ -48,6 +49,7 @@ const slides = [
 export default function Onboarding() {
   const pagerRef = useRef<PagerView>(null);
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [page, setPage] = useState(0);
   const isFirst = page === 0;
   const isLast = page === slides.length - 1;
@@ -71,13 +73,21 @@ export default function Onboarding() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#16294D" }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: "#16294D",
+        // Keep content clear of the status bar and Android navigation bar
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+      }}
+    >
       {/* Skip */}
       <Pressable
         onPress={handleGetStarted}
         style={{ alignSelf: "flex-start" }}
       >
-        <Text style={{ color: "#ffffff", fontSize: 15, fontWeight: "500", paddingTop: 36, paddingBottom: 36, paddingLeft: 20 }}>
+        <Text style={{ color: "#ffffff", fontSize: 15, fontWeight: "500", paddingVertical: 16, paddingHorizontal: 20 }}>
           Skip
         </Text>
       </Pressable>
@@ -151,8 +161,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   image: {
-    width: 353,
-    height: 500,
+    flex: 1, // fill the space left above the text on any screen size
+    width: "100%",
     resizeMode: "cover",
     borderRadius: 12,
   },
@@ -169,8 +179,11 @@ const styles = StyleSheet.create({
   title: {
     color: "#ffffff",
     fontSize: 20,
+    lineHeight: 26,
+    minHeight: 78, // room for 3 lines, so the image is the same size on every slide
     fontWeight: "bold",
     textAlign: "left",
+    alignSelf: "stretch",
     marginTop: 8,
   },
   description: {
@@ -185,11 +198,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 24,
-    paddingBottom: 32,
+    paddingVertical: 16,
   },
   lastControls: {
     paddingHorizontal: 24,
-    paddingBottom: 32,
+    paddingVertical: 16,
   },
   circleButton: {
     width: 44,

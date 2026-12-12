@@ -21,8 +21,8 @@ const loginSchema = z.object({
   phoneNumber: z
     .string()
     .length(10, "Please enter a valid 10-digit phone number.")
-    .refine((val) => ["70", "80", "81"].includes(val.substring(0, 2)), {
-      message: "Phone number must start with 70, 80 or 81.",
+    .refine((val) => ["70", "71", "80", "81", "90", "91"].includes(val.substring(0, 2)), {
+      message: "Phone number must start with 70, 71, 80, 81, 90 or 91.",
     }),
 });
 

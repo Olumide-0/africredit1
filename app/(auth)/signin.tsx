@@ -82,17 +82,7 @@ export default function SignIn() {
   const handleLogin = () => {
     Keyboard.dismiss();
 
-    const { isValid, phoneMsg, passwordMsg } = validate();
-
-    if (!isValid) {
-      console.log("Login blocked — validation failed", {
-        phone,
-        password,
-        phoneError: phoneMsg,
-        passwordError: passwordMsg,
-      });
-      return;
-    }
+    if (!validate().isValid) return;
 
     const digitsOnly = phone.replace(/\s/g, "");
     const formattedPhone = `+234${digitsOnly.replace(/^234/, "")}`;

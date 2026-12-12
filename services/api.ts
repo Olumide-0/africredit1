@@ -2,7 +2,18 @@ const API_URL =
   process.env.EXPO_PUBLIC_API_URL ??
   "https://africredit-backend-pn7.onrender.com/api/v1";
 
+// Demo mode: skips the server and accepts any login, signup or reset code.
+// On in the "demo" build profile (eas.json) and wherever .env.local sets it.
+const DEMO_MODE = process.env.EXPO_PUBLIC_DEMO_MODE === "true";
+
+async function demoResponse() {
+  await new Promise((resolve) => setTimeout(resolve, 600)); // show loading states
+  return { message: "Demo mode", token: "demo-token" };
+}
+
 export async function apiRequest(endpoint: string, options: RequestInit = {}) {
+  if (DEMO_MODE) return demoResponse();
+
   const response = await fetch(`${API_URL}${endpoint}`, {
     ...options,
     headers: {
@@ -49,8 +60,6 @@ export async function login(payload: LoginPayload): Promise<LoginResponse> {
     body: JSON.stringify(payload),
   });
 
-  console.log("Login response", res);
-
   const token = extractToken(res);
   if (!token) {
     throw new Error("Login succeeded but no token was returned.");
@@ -90,8 +99,6 @@ export async function verifyRegistration(
     method: "POST",
     body: JSON.stringify(payload),
   });
-
-  console.log("Verify registration response", res);
 
   return { token: extractToken(res) };
 }

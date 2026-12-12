@@ -1,19 +1,28 @@
-/* import { useFacesInPhoto } from "@infinitered/react-native-mlkit-face-detection"; */
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import selfieIcon from "../assets/images/Selfiicon2.png";
+import { checkSelfie, type FaceCheckResult } from "../lib/faceCheck";
 
 export default function VerifySelfie() {
   const router = useRouter();
   const { bvn } = useLocalSearchParams<{ bvn?: string }>();
 
   const [showCamera, setShowCamera] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [capturing, setCapturing] = useState(false);
   const [selfieUri, setSelfieUri] = useState<string | null>(null);
+  // null while the photo is still being checked
+  const [faceCheck, setFaceCheck] = useState<FaceCheckResult | null>(null);
+  const canContinue =
+    faceCheck?.status === "passed" || faceCheck?.status === "skipped";
 
   const cameraRef = useRef<CameraView>(null);
+  const isCapturing = useRef(false);
+  // Lets us ignore the result for a photo the user has already discarded
+  const checkId = useRef(0);
 
   const [permission, requestPermission] = useCameraPermissions();
 
@@ -27,19 +36,42 @@ export default function VerifySelfie() {
       }
     }
 
+    setCameraReady(false);
     setShowCamera(true);
   };
 
-  // Take selfie
+  // Take selfie, then check it for a face
   const takeSelfie = async () => {
-    if (cameraRef.current) {
-      const photo = await cameraRef.current.takePictureAsync();
+    if (!cameraRef.current || isCapturing.current) return;
+    isCapturing.current = true;
+    setCapturing(true);
 
-      if (photo?.uri) {
-        setSelfieUri(photo.uri);
-        setShowCamera(false);
-      }
+    try {
+      const photo = await cameraRef.current.takePictureAsync();
+      if (!photo?.uri) return;
+
+      const id = ++checkId.current;
+      setFaceCheck(null);
+      setSelfieUri(photo.uri);
+      setShowCamera(false);
+      setCapturing(false);
+
+      const result = await checkSelfie(photo);
+      if (id === checkId.current) setFaceCheck(result);
+    } catch (error) {
+      console.log("Take selfie error", error);
+      alert("We couldn't take the photo. Please try again.");
+    } finally {
+      isCapturing.current = false;
+      setCapturing(false);
     }
+  };
+
+  const retakeSelfie = () => {
+    checkId.current++;
+    isCapturing.current = false;
+    setSelfieUri(null);
+    setFaceCheck(null);
   };
 
   // CAMERA SCREEN
@@ -48,7 +80,15 @@ export default function VerifySelfie() {
       <View style={styles.cameraContainer}>
         {/*circular camera preview */}
 
-        <CameraView ref={cameraRef} style={styles.camera} facing="front" />
+        {/* animateShutter must stay off: on Android the flash paints the whole
+            app white, and can stay stuck if the camera closes during it. */}
+        <CameraView
+          ref={cameraRef}
+          style={styles.camera}
+          facing="front"
+          animateShutter={false}
+          onCameraReady={() => setCameraReady(true)}
+        />
 
         <View style={styles.maskTop} />
         <View style={styles.maskLeft} />
@@ -60,7 +100,14 @@ export default function VerifySelfie() {
         <View style={styles.cameraCircleBorder} />
 
         {/* Capture button */}
-        <TouchableOpacity style={styles.captureButton} onPress={takeSelfie}>
+        <TouchableOpacity
+          style={[
+            styles.captureButton,
+            (!cameraReady || capturing) && styles.buttonDisabled,
+          ]}
+          disabled={!cameraReady || capturing}
+          onPress={takeSelfie}
+        >
           <View style={styles.captureButtonInner} />
         </TouchableOpacity>
 
@@ -100,8 +147,28 @@ export default function VerifySelfie() {
 
       {/* Selfie frame */}
       <View style={styles.selfieCircle}>
-        <Image source={selfieIcon} style={styles.personIcon} />
+        {selfieUri ? (
+          <Image source={{ uri: selfieUri }} style={styles.previewImage} />
+        ) : (
+          <Image source={selfieIcon} style={styles.personIcon} />
+        )}
       </View>
+
+      {/* Face check result */}
+      {selfieUri && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[
+            styles.faceCheckText,
+            faceCheck?.status === "failed" && styles.faceCheckError,
+          ]}
+        >
+          {faceCheck === null && "Checking your photo..."}
+          {faceCheck?.status === "passed" && "Your photo looks good."}
+          {faceCheck?.status === "skipped" && "Face check skipped in Expo Go."}
+          {faceCheck?.status === "failed" && faceCheck.message}
+        </Text>
+      )}
 
       {/* Checklist */}
       <View style={styles.checklist}>
@@ -135,13 +202,6 @@ export default function VerifySelfie() {
         </View>
       </View>
 
-      {/* Captured selfie */}
-      {selfieUri && (
-        <View style={styles.previewContainer}>
-          <Image source={{ uri: selfieUri }} style={styles.previewImage} />
-        </View>
-      )}
-
       {/* Open camera button */}
       {!selfieUri && (
         <TouchableOpacity style={styles.cameraButton} onPress={openCamera}>
@@ -154,18 +214,18 @@ export default function VerifySelfie() {
         <View style={styles.actionContainer}>
           <TouchableOpacity
             style={styles.retakeButton}
-            onPress={() => setSelfieUri(null)}
+            onPress={retakeSelfie}
           >
             <Text style={styles.retakeText}>Retake</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.continueButton}
+            style={[
+              styles.continueButton,
+              !canContinue && styles.buttonDisabled,
+            ]}
+            disabled={!canContinue}
             onPress={() => {
-              /*console.log("Selfie confirmed");
-              console.log("Face detection status:", status);
-              console.log("Faces detected:", faces?.length);
-              console.log("Face detection error:", error);*/
               router.push({
                 pathname: "./personal-details",
                 params: {
@@ -387,15 +447,22 @@ const styles = StyleSheet.create({
   },
 
   /* Selfie preview */
-  previewContainer: {
-    alignItems: "center",
-    marginTop: 20,
+  previewImage: {
+    width: 188,
+    height: 188,
+    borderRadius: 94,
   },
 
-  previewImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+  faceCheckText: {
+    marginTop: 12,
+    textAlign: "center",
+    fontSize: 15,
+    lineHeight: 20,
+    color: "#1F7F61",
+  },
+
+  faceCheckError: {
+    color: "#C0392B",
   },
 
   /* Actions */
@@ -431,6 +498,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#29AA83",
     alignItems: "center",
     justifyContent: "center",
+  },
+
+  buttonDisabled: {
+    opacity: 0.4,
   },
 
   continueText: {

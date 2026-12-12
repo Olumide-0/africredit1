@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  KeyboardAvoidingView,
   Alert,
   Modal,
   Pressable,
@@ -11,9 +12,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function BusinessDetails() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   // Information collected from previous steps
   const {
@@ -80,8 +83,9 @@ export default function BusinessDetails() {
       return;
     }
 
-    // All information collected throughout the verification flow
-    console.log("Complete identity information:", {
+    // All information collected throughout the verification flow.
+    // Development only: this holds the customer's BVN and ID numbers.
+    if (__DEV__) console.log("Complete identity information:", {
       bvn,
       fullName,
       dateOfBirth,
@@ -111,10 +115,12 @@ export default function BusinessDetails() {
     monthlyIncome.trim().length > 0;
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {/* Back Button */}
         <Pressable style={styles.backButton} onPress={() => router.back()}>
@@ -191,6 +197,7 @@ export default function BusinessDetails() {
       <Pressable
         style={[
           styles.confirmButton,
+          { marginBottom: insets.bottom + 16 },
           !isFormComplete && styles.confirmButtonDisabled,
         ]}
         onPress={handleVerify}
@@ -231,7 +238,7 @@ export default function BusinessDetails() {
           </View>
         </View>
       </Modal>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -244,7 +251,7 @@ const styles = StyleSheet.create({
   },
 
   scrollContent: {
-    paddingBottom: 120,
+    paddingBottom: 24,
   },
 
   backButton: {
@@ -353,10 +360,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    position: "absolute",
-    bottom: 40,
-    left: 24,
-    right: 24,
+    marginTop: 12,
   },
 
   confirmButtonDisabled: {

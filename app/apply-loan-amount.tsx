@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { useLoan } from "../contexts/LoanContext";
@@ -12,6 +21,7 @@ const AMOUNT_REGEX = /[^0-9]/g;
 
 export default function ApplyLoanAmount() {
   const { application, setApplication } = useLoan();
+  const insets = useSafeAreaInsets();
   const [amount, setAmount] = useState(application?.amount ?? 250000);
   const [purpose, setPurpose] = useState(application?.purpose ?? "");
   const [duration, setDuration] = useState(application?.durationMonths ?? 1);
@@ -28,89 +38,95 @@ export default function ApplyLoanAmount() {
   };
 
   return (
-    <View style={styles.container}>
-      <Pressable style={styles.backButton} onPress={() => router.back()}>
-        <ArrowLeft size={20} color="#111827" />
-      </Pressable>
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
+      <ScrollView
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        <Pressable style={styles.backButton} onPress={() => router.back()}>
+          <ArrowLeft size={20} color="#111827" />
+        </Pressable>
 
-      <Text style={styles.eligibleText}>
-        You're eligible for up to N350,000
-      </Text>
-      <Text style={styles.label}>How much do you need?</Text>
+        <Text style={styles.eligibleText}>
+          You're eligible for up to N350,000
+        </Text>
+        <Text style={styles.label}>How much do you need?</Text>
 
-      <TextInput
-        style={styles.amountInput}
-        value={formatCurrency(amount)}
-        onChangeText={handleAmountChange}
-        keyboardType="number-pad"
-      />
+        <TextInput
+          style={styles.amountInput}
+          value={formatCurrency(amount)}
+          onChangeText={handleAmountChange}
+          keyboardType="number-pad"
+        />
 
-      <View style={styles.quickRow}>
-        {QUICK_AMOUNTS.map((val) => (
+        <View style={styles.quickRow}>
+          {QUICK_AMOUNTS.map((val) => (
+            <Pressable
+              key={val}
+              style={[styles.quickChip, amount === val && styles.quickChipActive]}
+              onPress={() => setAmount(val)}
+            >
+              <Text
+                style={[
+                  styles.quickChipText,
+                  amount === val && styles.quickChipTextActive,
+                ]}
+              >
+                {formatCurrency(val)}
+              </Text>
+            </Pressable>
+          ))}
           <Pressable
-            key={val}
-            style={[styles.quickChip, amount === val && styles.quickChipActive]}
-            onPress={() => setAmount(val)}
+            style={[styles.quickChip, amount === MAX_AMOUNT && styles.quickChipActive]}
+            onPress={() => setAmount(MAX_AMOUNT)}
           >
             <Text
               style={[
                 styles.quickChipText,
-                amount === val && styles.quickChipTextActive,
+                amount === MAX_AMOUNT && styles.quickChipTextActive,
               ]}
             >
-              {formatCurrency(val)}
+              Max
             </Text>
           </Pressable>
-        ))}
-        <Pressable
-          style={[styles.quickChip, amount === MAX_AMOUNT && styles.quickChipActive]}
-          onPress={() => setAmount(MAX_AMOUNT)}
-        >
-          <Text
-            style={[
-              styles.quickChipText,
-              amount === MAX_AMOUNT && styles.quickChipTextActive,
-            ]}
-          >
-            Max
-          </Text>
-        </Pressable>
-      </View>
+        </View>
 
-      <Text style={[styles.label, { marginTop: 28 }]}>What is it for?</Text>
-      <TextInput
-        style={styles.textInput}
-        value={purpose}
-        onChangeText={setPurpose}
-        placeholder="Inventory"
-        placeholderTextColor="#9ca3af"
-      />
+        <Text style={[styles.label, { marginTop: 28 }]}>What is it for?</Text>
+        <TextInput
+          style={styles.textInput}
+          value={purpose}
+          onChangeText={setPurpose}
+          placeholder="Inventory"
+          placeholderTextColor="#9ca3af"
+        />
 
-      <Text style={[styles.label, { marginTop: 20 }]}>Repayment duration</Text>
-      <View style={styles.quickRow}>
-        {DURATIONS.map((d) => (
-          <Pressable
-            key={d}
-            style={[styles.durationChip, duration === d && styles.durationChipActive]}
-            onPress={() => setDuration(d)}
-          >
-            <Text
-              style={[
-                styles.durationChipText,
-                duration === d && styles.durationChipTextActive,
-              ]}
+        <Text style={[styles.label, { marginTop: 20 }]}>Repayment duration</Text>
+        <View style={styles.quickRow}>
+          {DURATIONS.map((d) => (
+            <Pressable
+              key={d}
+              style={[styles.durationChip, duration === d && styles.durationChipActive]}
+              onPress={() => setDuration(d)}
             >
-              {d} mon
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <View style={{ flex: 1 }} />
+              <Text
+                style={[
+                  styles.durationChipText,
+                  duration === d && styles.durationChipTextActive,
+                ]}
+              >
+                {d} mon
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </ScrollView>
 
       <Pressable
         style={[
           styles.continueButton,
+          { marginTop: 12, marginBottom: insets.bottom + 16 },
           (amount <= 0 || !purpose.trim()) && styles.continueButtonDisabled,
         ]}
         onPress={handleContinue}
@@ -118,7 +134,7 @@ export default function ApplyLoanAmount() {
       >
         <Text style={styles.continueText}>See loan terms</Text>
       </Pressable>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -128,7 +144,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#FAF3EA",
     paddingHorizontal: 20,
     paddingTop: 60,
-    paddingBottom: 32,
   },
   backButton: {
     width: 40,

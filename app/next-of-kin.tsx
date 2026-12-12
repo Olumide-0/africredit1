@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
+    KeyboardAvoidingView,
     Alert,
     Modal,
     Pressable,
@@ -11,9 +12,11 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function NextOfKin() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   // Information coming from Personal Details
   const { bvn, fullName, dateOfBirth, state, address, idType, idNumber } =
@@ -148,10 +151,12 @@ export default function NextOfKin() {
     nextOfKinAddress.trim().length > 0;
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {/* Back Button */}
         <Pressable style={styles.backButton} onPress={() => router.back()}>
@@ -257,6 +262,7 @@ export default function NextOfKin() {
       <Pressable
         style={[
           styles.continueButton,
+          { marginBottom: insets.bottom + 16 },
           !isFormComplete && styles.continueButtonDisabled,
         ]}
         onPress={handleContinue}
@@ -297,7 +303,7 @@ export default function NextOfKin() {
           </View>
         </View>
       </Modal>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -310,7 +316,7 @@ const styles = StyleSheet.create({
   },
 
   scrollContent: {
-    paddingBottom: 120,
+    paddingBottom: 24,
   },
 
   backButton: {
@@ -426,10 +432,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    position: "absolute",
-    bottom: 40,
-    left: 24,
-    right: 24,
+    marginTop: 12,
   },
 
   continueButtonDisabled: {
